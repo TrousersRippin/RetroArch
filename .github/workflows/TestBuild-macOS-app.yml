@@ -1,0 +1,23 @@
+name: Test build macOS app (fork only)
+
+on:
+  push:
+    branches: [config-defaults-testbuild]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    steps:
+    - uses: actions/checkout@v6
+    - name: Compile RA (universal)
+      run: |
+        set -o pipefail
+        xcodebuild -workspace pkg/apple/RetroArch.xcworkspace -scheme RetroArch -config Release -xcconfig pkg/apple/GitHubCI.xcconfig -derivedDataPath build ARCHS="arm64 x86_64" ONLY_ACTIVE_ARCH=NO
+    - uses: actions/upload-artifact@v6
+      with:
+        name: RetroArch-config-defaults
+        path: build/Build/Products/Release
